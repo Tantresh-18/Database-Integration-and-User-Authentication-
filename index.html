@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Task 6 - Secure Auth Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --bg: #F9FAFB;
+      --surface: #FFFFFF;
+      --text-main: #111827;
+      --text-muted: #6B7280;
+      --border: #E5E7EB;
+      --success: #10B981;
+      --danger: #EF4444;
+    }
+    
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 400px;
+      padding: 2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .card h1 {
+      margin-top: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .card p.subtitle {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+
+    .input-group {
+      margin-bottom: 1rem;
+      text-align: left;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+      transition: all 0.2s ease;
+      background: var(--bg);
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    button {
+      flex: 1;
+      padding: 0.85rem;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-secure {
+      width: 100%;
+      margin-top: 1rem;
+      background-color: var(--bg);
+      color: var(--text-main);
+      border: 1px dashed var(--border);
+    }
+    
+    .btn-secure:hover {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .message-box {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      min-height: 20px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+    }
+    
+    .msg-success { color: var(--success); border-color: #A7F3D0; background: #ECFDF5; }
+    .msg-error { color: var(--danger); border-color: #FECACA; background: #FEF2F2; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    function App() {
+      const [u, setU] = React.useState(''); 
+      const [p, setP] = React.useState(''); 
+      const [msg, setMsg] = React.useState({ text: 'Enter credentials to start.', type: '' });
+
+      const showMsg = (text, type = '') => setMsg({ text, type });
+
+      const register = async () => {
+        if(!u || !p) return showMsg('Please enter username and password.', 'error');
+        try {
+          let r = await fetch('/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: u, password: p })
+          });
+          let resText = await r.text();
+          if(resText === 'Registered') showMsg(resText + ' successfully!', 'success');
+          else showMsg(resText, 'error');
+        } catch(e) {
+          showMsg('Network error', 'error');
+        }
+      }
+
+      const login = async () => {
+        if(!u || !p) return showMsg('Please enter username and password.', 'error');
+        try {
+          let r = await fetch('/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: u, password: p })
+          });
+          let d = await r.json();
+          if(d.token) {
+            localStorage.token = d.token;
+            showMsg('Login Successful! Token saved.', 'success');
+          } else {
+            showMsg(d.error || 'Login Failed', 'error');
+          }
+        } catch(e) {
+          showMsg('Network error', 'error');
+        }
+      }
+
+      const profile = async () => {
+        if(!localStorage.token) return showMsg('No token found. Please login first.', 'error');
+        try {
+          let r = await fetch('/profile', {
+            headers: { Authorization: 'Bearer ' + localStorage.token }
+          });
+          if(r.status === 401) {
+            showMsg('Unauthorized. Token invalid or expired.', 'error');
+          } else {
+            let resText = await r.text();
+            showMsg(resText, 'success');
+          }
+        } catch(e) {
+          showMsg('Network error', 'error');
+        }
+      }
+
+      return (
+        <div className="container">
+          <div className="card">
+            <div style={{fontSize: '2.5rem', color: 'var(--primary)', marginBottom: '0.5rem'}}>
+               <i className="bi bi-shield-lock-fill"></i>
+            </div>
+            <h1>Secure Portal</h1>
+            <p className="subtitle">Database & JWT Authentication</p>
+            
+            <div className="input-group">
+              <label>Username</label>
+              <input 
+                type="text" 
+                placeholder="johndoe" 
+                onChange={e => setU(e.target.value)}
+                autoComplete="off"
+              />
+            </div>
+            
+            <div className="input-group">
+              <label>Password</label>
+              <input 
+                type="password" 
+                placeholder="••••••••" 
+                onChange={e => setP(e.target.value)}
+              />
+            </div>
+
+            <div className="btn-group">
+              <button className="btn-outline" onClick={register}>Register</button> 
+              <button className="btn-primary" onClick={login}>Login</button>
+            </div>
+            
+            <button className="btn-secure" onClick={profile}>
+              <i className="bi bi-person-badge"></i> Access Secure Profile
+            </button>
+            
+            <div className={`message-box ${msg.type ? 'msg-' + msg.type : ''}`}>
+              {msg.type === 'success' && <i className="bi bi-check-circle"></i>}
+              {msg.type === 'error' && <i className="bi bi-exclamation-triangle"></i>}
+              {msg.text}
+            </div>
+          </div>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>
